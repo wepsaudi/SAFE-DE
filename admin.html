@@ -3,224 +3,238 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAFE CODE | Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAFE CODE | لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;
- min-height:100vh;display:grid;place-items:center;padding:18px
-}
-.card{
- width:100%;max-width:460px;background:#151515;
- border:1px solid #b99545;border-radius:18px;padding:25px;
- box-shadow:0 10px 40px #000
-}
-h1{text-align:center;color:#d8b45b;margin:0}
-.subtitle{text-align:center;color:#aaa}
-h3{color:#d8b45b}
-input{
- width:100%;padding:15px;margin:9px 0;background:#090909;
- border:1px solid #555;border-radius:9px;color:white;font-size:16px
-}
-button{
- width:100%;padding:14px;margin-top:12px;border:0;
- border-radius:9px;background:#c9a34d;color:#111;
- font-size:16px;font-weight:bold;cursor:pointer
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-#panel{display:none}
-.check{
- display:flex;gap:10px;align-items:flex-start;
- color:#eee;background:#242016;border:1px solid #66542e;
- padding:13px;border-radius:9px;margin-top:12px;line-height:1.6
-}
-.check input{width:20px;height:20px;margin:2px 0;flex-shrink:0}
-.note{font-size:13px;color:#aaa;line-height:1.7}
-#message{
- display:none;padding:12px;border-radius:8px;
- margin-top:15px;text-align:center;white-space:pre-wrap;line-height:1.6
-}
-#userInfo{color:#aaa;font-size:13px;text-align:center}
-.logout{background:#444;color:white}
+body{margin:0;background:#0c0d0f;color:#f5f1e8;font-family:Cairo,Arial,sans-serif;padding:18px}
+main{max-width:650px;margin:35px auto}
+header{text-align:center;margin-bottom:25px}
+header h1{color:#dfbd78;letter-spacing:3px;margin-bottom:0}
+header p{color:#aaa;font-size:13px}
+.card{background:#17191b;border:1px solid #51432b;border-radius:17px;padding:22px;margin-bottom:17px}
+h2{font-size:19px;margin-top:0;color:#e8d09d}
+label{display:block;font-size:13px;margin:12px 0 6px;color:#d8c49d}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #454545;background:#0d0f10;color:white;font:15px Cairo}
+button{border:0;border-radius:10px;padding:12px 17px;font:700 14px Cairo;cursor:pointer}
+.primary{background:linear-gradient(120deg,#f0d99f,#b88c43);color:#17130c;width:100%;margin-top:15px}
+.secondary{background:#292c2f;color:white;border:1px solid #555}
+.danger{background:#542323;color:#fff}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row button{flex:1}
+.info{background:#101214;border:1px solid #353535;border-radius:12px;padding:14px;margin-top:15px;line-height:2}
+.info div{border-bottom:1px solid #303030;padding:5px 0;overflow-wrap:anywhere}
+.info div:last-child{border:0}
+.muted{color:#aaa;font-size:12px;line-height:1.8}
+.msg{display:none;padding:12px;border-radius:10px;margin-top:13px;background:#183323;color:#baf0c9;font-size:13px;line-height:1.8}
+.msg.show{display:block}
+.msg.error{background:#3b2020;color:#ffcaca}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.8;margin-top:16px}
+.check input{width:auto;margin-top:7px}
+.hidden{display:none}
+.status{color:#e8c87e;font-weight:800}
 </style>
 </head>
 <body>
-<div class="card">
+<main>
+<header>
 <h1>SAFE CODE</h1>
-<p class="subtitle">لوحة الإدارة الآمنة</p>
+<p>لوحة الإدارة الآمنة</p>
+</header>
 
-<div id="login">
-<h3>تسجيل دخول المسؤول</h3>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn" onclick="login()">تسجيل الدخول</button>
+<section class="card" id="loginCard">
+<h2>تسجيل دخول المسؤول</h2>
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+<label>كلمة المرور</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+<button class="primary" onclick="login()">تسجيل الدخول</button>
+<div id="loginMsg" class="msg"></div>
+</section>
+
+<section class="card hidden" id="adminCard">
+<p>الحساب: <b id="accountEmail"></b></p>
+<h2>مراجعة طلب دفع جديد</h2>
+<label>رقم الطلب</label>
+<input id="code" placeholder="مثال SC-XXXXXXXX" autocomplete="off">
+<div class="row">
+<button class="primary" onclick="review()">عرض بيانات الطلب</button>
+<button class="secondary" onclick="clearReview()">مسح</button>
 </div>
 
-<div id="panel">
-<p id="userInfo"></p>
-<h3>تفعيل طلب جديد</h3>
+<div id="requestInfo" class="info hidden"></div>
+<div id="reviewMsg" class="msg"></div>
 
-<input id="code" placeholder="رقم الطلب مثال SC-XXXXXXXX">
-
-<label class="check">
-<input id="paymentConfirmed" type="checkbox">
-<span>أؤكد أنني استلمت مبلغ 75 جنيهًا نقدًا بالفعل من صاحب هذا الطلب.</span>
+<div id="activationArea" class="hidden">
+<div class="check">
+<input type="checkbox" id="paidCheck">
+<label for="paidCheck" style="margin:0">
+أؤكد أنني تحققت بنفسي من وصول مبلغ 75 جنيهًا إلى محفظة اتصالات كاش بالفعل، وأن رقم العملية يخص هذا الطلب.
 </label>
-
-<p class="note">
-لا تضع علامة التأكيد إلا بعد استلام المبلغ فعليًا.
-التفعيل نهائي ويغيّر حالة الطلب إلى active.
-</p>
-
-<button id="activateBtn" onclick="activate()">تأكيد الدفع وتفعيل الكود</button>
-<button class="logout" onclick="logout()">تسجيل الخروج</button>
+</div>
+<p class="muted">لا تعتمد على صورة التحويل أو كلام العميل وحده. راجع رصيد المحفظة وسجل المعاملات بنفسك. التفعيل يتيح ظهور QR للعميل.</p>
+<button class="primary" onclick="activate()">تأكيد الدفع وتفعيل الكود</button>
 </div>
 
-<div id="message"></div>
-</div>
+<button class="secondary" style="width:100%;margin-top:18px" onclick="logout()">تسجيل الخروج</button>
+</section>
+</main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL =
-"https://cxryofxcrpxpnzssxnrn.supabase.co";
+const SUPABASE_URL="https://cxryofxcrpxpnzssxnrn.supabase.co";
+const SUPABASE_KEY="sb_publishable_Q8FlpOcll7dzqMPwGCJEkg_6QQ4Ec4e";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const SUPABASE_KEY =
-"sb_publishable_Q8FlpOcll7dzqMPwGCJEkg_6QQ4Ec4e";
+let currentRequest=null;
 
-const sb = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const $ = id => document.getElementById(id);
-
-function showMessage(text,success=false){
-  const box=$("message");
-  box.style.display="block";
-  box.textContent=text;
-  box.style.background=success?"#17351f":"#3b2020";
-  box.style.color=success?"#8ff0a4":"#ffaaaa";
+function showMsg(id,text,error=false){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.className="msg show"+(error?" error":"");
 }
 
-function showPanel(session){
-  $("login").style.display=session?"none":"block";
-  $("panel").style.display=session?"block":"none";
-  $("userInfo").textContent=session
-    ?"الحساب: "+(session.user.email||"مسؤول SAFE CODE")
-    :"";
+function safe(value){
+  return String(value??"—").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function updateScreen(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("adminCard").classList.remove("hidden");
+    document.getElementById("accountEmail").textContent=session.user.email||"مسؤول";
+  }else{
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("adminCard").classList.add("hidden");
+  }
 }
 
 async function login(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
-
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
   if(!email||!password){
-    showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+    showMsg("loginMsg","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error){
+    showMsg("loginMsg",error.message,true);
+    return;
+  }
+  showMsg("loginMsg","تم تسجيل الدخول.");
+  await updateScreen();
+}
+
+async function logout(){
+  await sb.auth.signOut();
+  currentRequest=null;
+  clearReview();
+  await updateScreen();
+}
+
+function clearReview(){
+  currentRequest=null;
+  document.getElementById("code").value="";
+  document.getElementById("requestInfo").classList.add("hidden");
+  document.getElementById("activationArea").classList.add("hidden");
+  document.getElementById("reviewMsg").className="msg";
+  document.getElementById("paidCheck").checked=false;
+}
+
+async function review(){
+  const code=document.getElementById("code").value.trim().toUpperCase();
+  if(!code){
+    showMsg("reviewMsg","اكتب رقم الطلب أولاً.",true);
     return;
   }
 
-  $("loginBtn").disabled=true;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    await updateScreen();
+    showMsg("loginMsg","سجّل الدخول أولاً.",true);
+    return;
+  }
 
-  const {data,error}=await sb.auth.signInWithPassword({
-    email,password
-  });
+  document.getElementById("activationArea").classList.add("hidden");
+  document.getElementById("requestInfo").classList.add("hidden");
+  showMsg("reviewMsg","جارٍ البحث عن الطلب...");
 
-  $("loginBtn").disabled=false;
+  const {data,error}=await sb.rpc("admin_get_payment_request",{p_code:code});
 
   if(error){
-    showMessage("تعذر تسجيل الدخول: "+error.message);
+    showMsg("reviewMsg","تعذر جلب الطلب: "+error.message,true);
     return;
   }
 
-  showPanel(data.session);
-  showMessage("تم تسجيل الدخول. صلاحية الإدارة تتحقق منها قاعدة البيانات.",true);
+  const item=Array.isArray(data)?data[0]:data;
+  if(!item){
+    showMsg("reviewMsg","لم يتم العثور على الطلب.",true);
+    return;
+  }
+
+  currentRequest=item;
+  const box=document.getElementById("requestInfo");
+  box.innerHTML=`
+    <div><b>رقم الطلب:</b> ${safe(item.code)}</div>
+    <div><b>اسم العميل:</b> ${safe(item.display_name)}</div>
+    <div><b>نوع المركبة:</b> ${safe(item.vehicle_type)}</div>
+    <div><b>رقم عملية التحويل:</b> ${safe(item.payment_reference)}</div>
+    <div><b>حالة الدفع:</b> <span class="status">${safe(item.payment_status)}</span></div>
+    <div><b>حالة الكود:</b> ${safe(item.status)}</div>
+    <div><b>تاريخ الطلب:</b> ${safe(item.created_at)}</div>
+  `;
+  box.classList.remove("hidden");
+
+  if(item.status==="pending" && item.payment_status==="submitted" && item.payment_reference){
+    document.getElementById("activationArea").classList.remove("hidden");
+    showMsg("reviewMsg","تم العثور على الطلب. راجع التحويل في محفظتك قبل التفعيل.");
+  }else if(item.status==="active"){
+    showMsg("reviewMsg","هذا الكود مفعل بالفعل.");
+  }else{
+    showMsg("reviewMsg","الطلب غير جاهز للتفعيل. راجع حالة الطلب وبيانات الدفع.",true);
+  }
 }
 
 async function activate(){
-  const code=$("code").value.trim().toUpperCase();
-
-  if(!code){
-    showMessage("اكتب رقم الطلب أولًا.");
+  if(!currentRequest){
+    showMsg("reviewMsg","اعرض بيانات الطلب أولاً.",true);
     return;
   }
-
-  if(!/^SC-[A-Z0-9]+$/.test(code)){
-    showMessage("صيغة رقم الطلب غير صحيحة.");
-    return;
-  }
-
-  if(!$("paymentConfirmed").checked){
-    showMessage("لازم تؤكد استلام مبلغ 75 جنيهًا أولًا.");
+  if(!document.getElementById("paidCheck").checked){
+    showMsg("reviewMsg","يجب تأكيد وصول المبلغ فعلياً أولاً.",true);
     return;
   }
 
   const confirmed=confirm(
-    "هل استلمت مبلغ 75 جنيهًا نقدًا بالفعل؟\n\nسيتم تفعيل الطلب: "+code
+    "هل تحققت من وصول 75 جنيهًا إلى محفظتك بالفعل؟\nسيتم تفعيل الطلب: "+currentRequest.code
   );
-
   if(!confirmed)return;
 
-  const btn=$("activateBtn");
-  btn.disabled=true;
-  btn.textContent="جارٍ التحقق والتفعيل...";
-
-  try{
-    const {data,error}=await sb.rpc("admin_activate_code",{
-      p_code:code
-    });
-
-    if(error){
-      showMessage("تعذر التفعيل: "+error.message);
-      return;
-    }
-
-    if(data===true){
-      showMessage(
-        "تم تفعيل الطلب بنجاح.\nرقم الطلب: "+code+
-        "\nافتح حساب العميل للتحقق من ظهور QR.",
-        true
-      );
-      $("code").value="";
-      $("paymentConfirmed").checked=false;
-    }else{
-      showMessage(
-        "لم يتم التفعيل. قد يكون الطلب غير موجود أو ليس في حالة انتظار الدفع."
-      );
-    }
-  }catch(error){
-    showMessage("حدث خطأ غير متوقع: "+error.message);
-  }finally{
-    btn.disabled=false;
-    btn.textContent="تأكيد الدفع وتفعيل الكود";
-  }
-}
-
-async function logout(){
-  const {error}=await sb.auth.signOut();
+  const {data,error}=await sb.rpc("admin_activate_code",{
+    p_code:currentRequest.code
+  });
 
   if(error){
-    showMessage("تعذر تسجيل الخروج: "+error.message);
+    showMsg("reviewMsg","فشل التفعيل: "+error.message,true);
     return;
   }
 
-  showPanel(null);
-  $("password").value="";
-  $("paymentConfirmed").checked=false;
-  showMessage("تم تسجيل الخروج.",true);
+  if(data===true){
+    showMsg("reviewMsg","تم تفعيل الطلب بنجاح. رقم الطلب: "+currentRequest.code);
+    document.getElementById("activationArea").classList.add("hidden");
+    currentRequest.status="active";
+    document.getElementById("paidCheck").checked=false;
+    await review();
+  }else{
+    showMsg("reviewMsg","لم يتم التفعيل. ربما الطلب غير موجود أو ليس بانتظار الدفع.",true);
+  }
 }
 
-sb.auth.onAuthStateChange((_event,session)=>{
-  showPanel(session);
-});
-
-sb.auth.getSession().then(({data,error})=>{
-  if(error){
-    showMessage("تعذر قراءة جلسة الدخول.");
-    return;
-  }
-  showPanel(data.session);
-});
+updateScreen();
 </script>
 </body>
 </html>
