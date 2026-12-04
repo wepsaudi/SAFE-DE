@@ -1,1 +1,132 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAFE CODE | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:440px;background:#151515;border:1px solid #b99545;border-radius:18px;padding:25px;box-shadow:0 10px 40px #000}
+h1{color:#d8b45b;text-align:center;margin-top:0}
+p{color:#aaa;text-align:center}
+input{width:100%;padding:15px;margin:9px 0;background:#090909;border:1px solid #555;border-radius:9px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#c9a34d;color:#111;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+#panel{display:none}
+#message{padding:12px;border-radius:8px;margin-top:15px;text-align:center;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>SAFE CODE</h1>
+<p>لوحة الإدارة الآمنة</p>
+
+<div id="login">
+<h3>تسجيل دخول المسؤول</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn" onclick="login()">تسجيل الدخول</button>
+</div>
+
+<div id="panel">
+<h3>تفعيل كود بعد استلام الدفع</h3>
+<input id="code" placeholder="مثال: SC-XXXXXXXX">
+<button id="activateBtn" onclick="activate()">تأكيد الاستلام وتفعيل الكود</button>
+<button onclick="logout()" style="background:#444;color:white">تسجيل الخروج</button>
+</div>
+
+<div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://cxryofxcrpxpnzssxnrn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Q8FlpOcll7dzqMPwGCJEkg_6QQ4Ec4e";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const msg = document.getElementById("message");
+
+function showMessage(text, success=false){
+  msg.textContent = text;
+  msg.style.background = success ? "#17351f" : "#3b2020";
+  msg.style.color = success ? "#8ff0a4" : "#ffaaaa";
+}
+
+function showPanel(session){
+  document.getElementById("login").style.display = session ? "none" : "block";
+  document.getElementById("panel").style.display = session ? "block" : "none";
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("اكتب البريد الإلكتروني وكلمة المرور");
+    return;
+  }
+
+  const {error} = await sb.auth.signInWithPassword({email,password});
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  showPanel(true);
+  showMessage("تم تسجيل الدخول. صلاحية التفعيل يتحقق منها السيرفر.",true);
+}
+
+async function activate(){
+  const code = document.getElementById("code").value.trim().toUpperCase();
+
+  if(!code){
+    showMessage("اكتب كود الطلب أولاً");
+    return;
+  }
+
+  if(!confirm("هل تأكدت فعلاً من استلام مبلغ الطلب؟")){
+    return;
+  }
+
+  const btn = document.getElementById("activateBtn");
+  btn.disabled = true;
+
+  const {data,error} = await sb.rpc("admin_activate_code",{
+    p_code: code
+  });
+
+  btn.disabled = false;
+
+  if(error){
+    showMessage("تعذر التفعيل: " + error.message);
+    return;
+  }
+
+  if(data === true){
+    showMessage("تم تفعيل الكود بنجاح. حدّث حساب العميل للتحقق.",true);
+  }else{
+    showMessage("لم يتم التفعيل. تأكد أن الكود صحيح وأن حالته pending.");
+  }
+}
+
+async function logout(){
+  await sb.auth.signOut();
+  showPanel(false);
+  showMessage("تم تسجيل الخروج",true);
+}
+
+sb.auth.onAuthStateChange((_event,session)=>{
+  showPanel(!!session);
+});
+
+sb.auth.getSession().then(({data})=>{
+  showPanel(!!data.session);
+});
+</script>
+</body>
+</html>
+
