@@ -8,31 +8,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0c0d0f;color:#f5f1e8;font-family:Cairo,Arial,sans-serif;padding:18px}
-main{max-width:650px;margin:35px auto}
+body{margin:0;background:#0c0d0f;color:#f5f1e8;font-family:Cairo,Arial,sans-serif;padding:16px}
+main{max-width:850px;margin:30px auto}
 header{text-align:center;margin-bottom:25px}
 header h1{color:#dfbd78;letter-spacing:3px;margin-bottom:0}
 header p{color:#aaa;font-size:13px}
-.card{background:#17191b;border:1px solid #51432b;border-radius:17px;padding:22px;margin-bottom:17px}
+.card{background:#17191b;border:1px solid #51432b;border-radius:17px;padding:20px;margin-bottom:17px}
 h2{font-size:19px;margin-top:0;color:#e8d09d}
 label{display:block;font-size:13px;margin:12px 0 6px;color:#d8c49d}
-input{width:100%;padding:13px;border-radius:10px;border:1px solid #454545;background:#0d0f10;color:white;font:15px Cairo}
-button{border:0;border-radius:10px;padding:12px 17px;font:700 14px Cairo;cursor:pointer}
-.primary{background:linear-gradient(120deg,#f0d99f,#b88c43);color:#17130c;width:100%;margin-top:15px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #454545;background:#0d0f10;color:white;font:15px Cairo}
+button{border:0;border-radius:10px;padding:11px 15px;font:700 14px Cairo;cursor:pointer}
+.primary{background:linear-gradient(120deg,#f0d99f,#b88c43);color:#17130c}
 .secondary{background:#292c2f;color:white;border:1px solid #555}
-.row{display:flex;gap:9px;flex-wrap:wrap}
+.danger{background:#542323;color:white}
+.full{width:100%;margin-top:12px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .row button{flex:1}
 .info{background:#101214;border:1px solid #353535;border-radius:12px;padding:14px;margin-top:15px;line-height:2}
 .info div{border-bottom:1px solid #303030;padding:5px 0;overflow-wrap:anywhere}
 .info div:last-child{border:0}
-.muted{color:#aaa;font-size:12px;line-height:1.8}
-.msg{display:none;padding:12px;border-radius:10px;margin-top:13px;background:#183323;color:#baf0c9;font-size:13px;line-height:1.8}
+.msg{display:none;padding:12px;border-radius:10px;margin-top:13px;background:#183323;color:#baf0c9;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
 .msg.show{display:block}
 .msg.error{background:#3b2020;color:#ffcaca}
 .check{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.8;margin-top:16px}
 .check input{width:auto;margin-top:7px}
 .hidden{display:none}
+.muted{color:#aaa;font-size:12px;line-height:1.8}
 .status{color:#e8c87e;font-weight:800}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+th,td{padding:10px 8px;border-bottom:1px solid #383838;text-align:right}
+th{color:#e8d09d;background:#101214}
+td{color:#eee}
+.table-btn{padding:6px 10px;font-size:12px;background:#b88c43;color:#17130c}
 </style>
 </head>
 <body>
@@ -48,20 +56,47 @@ button{border:0;border-radius:10px;padding:12px 17px;font:700 14px Cairo;cursor:
 <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
 <label>كلمة المرور</label>
 <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-<button class="primary" onclick="login()">تسجيل الدخول</button>
+<button class="primary full" onclick="login()">تسجيل الدخول</button>
 <div id="loginMsg" class="msg"></div>
 </section>
 
 <section class="card hidden" id="adminCard">
 <p>الحساب: <b id="accountEmail"></b></p>
-<h2>مراجعة طلب دفع جديد</h2>
+
+<div class="row">
+<button class="primary" onclick="loadAllOrders()">عرض كل الطلبات</button>
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</div>
+<div id="listMsg" class="msg"></div>
+
+<div id="ordersSection" class="hidden">
+<h2 style="margin-top:22px">كل الطلبات</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>رقم الطلب</th>
+<th>العميل</th>
+<th>المركبة</th>
+<th>رقم العملية</th>
+<th>الدفع</th>
+<th>الكود</th>
+<th>مراجعة</th>
+</tr>
+</thead>
+<tbody id="ordersBody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card" style="margin-top:22px">
+<h2>مراجعة طلب محدد</h2>
 <label>رقم الطلب</label>
 <input id="code" placeholder="مثال SC-XXXXXXXX" autocomplete="off">
 <div class="row">
 <button class="primary" onclick="review()">عرض بيانات الطلب</button>
 <button class="secondary" onclick="clearReview()">مسح</button>
 </div>
-
 <div id="requestInfo" class="info hidden"></div>
 <div id="reviewMsg" class="msg"></div>
 
@@ -69,14 +104,13 @@ button{border:0;border-radius:10px;padding:12px 17px;font:700 14px Cairo;cursor:
 <div class="check">
 <input type="checkbox" id="paidCheck">
 <label for="paidCheck" style="margin:0">
-أؤكد أنني تحققت بنفسي من وصول مبلغ 75 جنيهًا إلى محفظة اتصالات كاش بالفعل، وأن رقم العملية يخص هذا الطلب.
+أؤكد أنني تحققت بنفسي من وصول مبلغ 75 جنيهًا إلى المحفظة بالفعل، وأن رقم العملية يخص هذا الطلب.
 </label>
 </div>
-<p class="muted">لا تعتمد على صورة التحويل أو كلام العميل وحده. راجع رصيد المحفظة وسجل المعاملات بنفسك. التفعيل يتيح ظهور QR للعميل.</p>
-<button class="primary" onclick="activate()">تأكيد الدفع وتفعيل الكود</button>
+<p class="muted">لا تفعّل الطلب بناءً على رقم تجريبي أو صورة تحويل فقط. راجع وصول المبلغ فعليًا في سجل معاملات المحفظة.</p>
+<button class="primary full" onclick="activate()">تأكيد الدفع وتفعيل الكود</button>
 </div>
-
-<button class="secondary" style="width:100%;margin-top:18px" onclick="logout()">تسجيل الخروج</button>
+</div>
 </section>
 </main>
 
@@ -88,149 +122,161 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentRequest=null;
 
-function showMsg(id,text,error=false){
-  const el=document.getElementById(id);
-  el.textContent=text;
-  el.className="msg show"+(error?" error":"");
+function safe(value){
+ return String(value??"—").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-function safe(value){
-  return String(value??"—").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function showMsg(id,text,error=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className="msg show"+(error?" error":"");
 }
 
 async function updateScreen(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(session){
-    document.getElementById("loginCard").classList.add("hidden");
-    document.getElementById("adminCard").classList.remove("hidden");
-    document.getElementById("accountEmail").textContent=session.user.email||"مسؤول";
-  }else{
-    document.getElementById("loginCard").classList.remove("hidden");
-    document.getElementById("adminCard").classList.add("hidden");
-  }
+ const {data:{session}}=await sb.auth.getSession();
+ document.getElementById("loginCard").classList.toggle("hidden",!!session);
+ document.getElementById("adminCard").classList.toggle("hidden",!session);
+ if(session)document.getElementById("accountEmail").textContent=session.user.email||"مسؤول";
 }
 
 async function login(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  if(!email||!password){
-    showMsg("loginMsg","اكتب البريد الإلكتروني وكلمة المرور.",true);
-    return;
-  }
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  if(error){
-    showMsg("loginMsg",error.message,true);
-    return;
-  }
-  showMsg("loginMsg","تم تسجيل الدخول.");
-  await updateScreen();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password){
+  showMsg("loginMsg","اكتب البريد الإلكتروني وكلمة المرور.",true);
+  return;
+ }
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error){showMsg("loginMsg",error.message,true);return;}
+ await updateScreen();
 }
 
 async function logout(){
-  await sb.auth.signOut();
-  currentRequest=null;
-  clearReview();
-  await updateScreen();
+ await sb.auth.signOut();
+ clearReview();
+ document.getElementById("ordersSection").classList.add("hidden");
+ await updateScreen();
 }
 
 function clearReview(){
-  currentRequest=null;
-  document.getElementById("code").value="";
-  document.getElementById("requestInfo").classList.add("hidden");
-  document.getElementById("activationArea").classList.add("hidden");
-  document.getElementById("reviewMsg").className="msg";
-  document.getElementById("paidCheck").checked=false;
+ currentRequest=null;
+ document.getElementById("code").value="";
+ document.getElementById("requestInfo").classList.add("hidden");
+ document.getElementById("activationArea").classList.add("hidden");
+ document.getElementById("reviewMsg").className="msg";
+ document.getElementById("paidCheck").checked=false;
+}
+
+async function loadAllOrders(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){showMsg("listMsg","سجّل الدخول أولاً.",true);return;}
+
+ showMsg("listMsg","جارٍ تحميل الطلبات...");
+ const {data,error}=await sb.rpc("admin_list_payment_requests");
+
+ if(error){
+  showMsg("listMsg","تعذر تحميل الطلبات: "+error.message,true);
+  return;
+ }
+
+ const body=document.getElementById("ordersBody");
+ body.innerHTML="";
+
+ if(!data||data.length===0){
+  document.getElementById("ordersSection").classList.remove("hidden");
+  showMsg("listMsg","لا توجد طلبات حتى الآن.");
+  return;
+ }
+
+ data.forEach(item=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`
+   <td>${safe(item.code)}</td>
+   <td>${safe(item.display_name)}</td>
+   <td>${safe(item.vehicle_type)}</td>
+   <td>${safe(item.payment_reference)}</td>
+   <td>${safe(item.payment_status)}</td>
+   <td>${safe(item.status)}</td>
+   <td><button class="table-btn" data-code="${safe(item.code)}">مراجعة</button></td>
+  `;
+  tr.querySelector("button").addEventListener("click",()=>{
+   document.getElementById("code").value=item.code;
+   review();
+   document.getElementById("code").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  body.appendChild(tr);
+ });
+
+ document.getElementById("ordersSection").classList.remove("hidden");
+ showMsg("listMsg","تم تحميل "+data.length+" طلب بنجاح.");
 }
 
 async function review(){
-  const code=document.getElementById("code").value.trim().toUpperCase();
-  if(!code){
-    showMsg("reviewMsg","اكتب رقم الطلب أولاً.",true);
-    return;
-  }
+ const code=document.getElementById("code").value.trim().toUpperCase();
+ if(!code){showMsg("reviewMsg","اكتب رقم الطلب أولاً.",true);return;}
 
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){
-    await updateScreen();
-    showMsg("loginMsg","سجّل الدخول أولاً.",true);
-    return;
-  }
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){showMsg("reviewMsg","سجّل الدخول أولاً.",true);return;}
 
-  document.getElementById("activationArea").classList.add("hidden");
-  document.getElementById("requestInfo").classList.add("hidden");
-  showMsg("reviewMsg","جارٍ البحث عن الطلب...");
+ currentRequest=null;
+ document.getElementById("activationArea").classList.add("hidden");
+ document.getElementById("requestInfo").classList.add("hidden");
+ showMsg("reviewMsg","جارٍ البحث عن الطلب...");
 
-  const {data,error}=await sb.rpc("admin_get_payment_request",{p_code:code});
+ const {data,error}=await sb.rpc("admin_get_payment_request",{p_code:code});
+ if(error){showMsg("reviewMsg","تعذر جلب الطلب: "+error.message,true);return;}
 
-  if(error){
-    showMsg("reviewMsg","تعذر جلب الطلب: "+error.message,true);
-    return;
-  }
+ const item=Array.isArray(data)?data[0]:data;
+ if(!item){showMsg("reviewMsg","لم يتم العثور على الطلب.",true);return;}
 
-  const item=Array.isArray(data)?data[0]:data;
-  if(!item){
-    showMsg("reviewMsg","لم يتم العثور على الطلب.",true);
-    return;
-  }
+ currentRequest=item;
+ const box=document.getElementById("requestInfo");
+ box.innerHTML=`
+  <div><b>رقم الطلب:</b> ${safe(item.code)}</div>
+  <div><b>اسم العميل:</b> ${safe(item.display_name)}</div>
+  <div><b>نوع المركبة:</b> ${safe(item.vehicle_type)}</div>
+  <div><b>رقم عملية التحويل:</b> ${safe(item.payment_reference)}</div>
+  <div><b>حالة الدفع:</b> ${safe(item.payment_status)}</div>
+  <div><b>حالة الكود:</b> ${safe(item.status)}</div>
+  <div><b>تاريخ الطلب:</b> ${safe(item.created_at)}</div>
+ `;
+ box.classList.remove("hidden");
 
-  currentRequest=item;
-  const box=document.getElementById("requestInfo");
-  box.innerHTML=`
-    <div><b>رقم الطلب:</b> ${safe(item.code)}</div>
-    <div><b>اسم العميل:</b> ${safe(item.display_name)}</div>
-    <div><b>نوع المركبة:</b> ${safe(item.vehicle_type)}</div>
-    <div><b>رقم عملية التحويل:</b> ${safe(item.payment_reference)}</div>
-    <div><b>حالة الدفع:</b> <span class="status">${safe(item.payment_status)}</span></div>
-    <div><b>حالة الكود:</b> ${safe(item.status)}</div>
-    <div><b>تاريخ الطلب:</b> ${safe(item.created_at)}</div>
-  `;
-  box.classList.remove("hidden");
-
-  if(item.status==="pending" && item.payment_status==="submitted" && item.payment_reference){
-    document.getElementById("activationArea").classList.remove("hidden");
-    showMsg("reviewMsg","تم العثور على الطلب. راجع التحويل في محفظتك قبل التفعيل.");
-  }else if(item.status==="active"){
-    showMsg("reviewMsg","هذا الكود مفعل بالفعل.");
-  }else{
-    showMsg("reviewMsg","الطلب غير جاهز للتفعيل. راجع حالة الطلب وبيانات الدفع.",true);
-  }
+ if(item.status==="pending" && item.payment_status==="submitted" && item.payment_reference){
+  document.getElementById("activationArea").classList.remove("hidden");
+  showMsg("reviewMsg","تم العثور على الطلب. راجع وصول المبلغ فعليًا قبل التفعيل.");
+ }else if(item.status==="active"){
+  showMsg("reviewMsg","هذا الكود مفعل بالفعل.");
+ }else{
+  showMsg("reviewMsg","الطلب غير جاهز للتفعيل. راجع بيانات الدفع.",true);
+ }
 }
 
 async function activate(){
-  if(!currentRequest){
-    showMsg("reviewMsg","اعرض بيانات الطلب أولاً.",true);
-    return;
-  }
-  if(!document.getElementById("paidCheck").checked){
-    showMsg("reviewMsg","يجب تأكيد وصول المبلغ فعلياً أولاً.",true);
-    return;
-  }
+ if(!currentRequest){showMsg("reviewMsg","اعرض بيانات الطلب أولاً.",true);return;}
+ if(!document.getElementById("paidCheck").checked){
+  showMsg("reviewMsg","يجب تأكيد وصول المبلغ فعليًا أولاً.",true);
+  return;
+ }
 
-  const confirmed=confirm(
-    "هل تحققت من وصول 75 جنيهًا إلى محفظتك بالفعل؟\nسيتم تفعيل الطلب: "+currentRequest.code
-  );
-  if(!confirmed)return;
+ const confirmed=confirm(
+  "هل تحققت من وصول 75 جنيهًا فعليًا إلى المحفظة؟\nرقم الطلب: "+currentRequest.code
+ );
+ if(!confirmed)return;
 
-  const {data,error}=await sb.rpc("admin_activate_code",{
-    p_code:currentRequest.code
-  });
+ const {data,error}=await sb.rpc("admin_activate_code",{p_code:currentRequest.code});
+ if(error){showMsg("reviewMsg","فشل التفعيل: "+error.message,true);return;}
 
-  if(error){
-    showMsg("reviewMsg","فشل التفعيل: "+error.message,true);
-    return;
-  }
-
-  if(data===true){
-    showMsg("reviewMsg","تم تفعيل الطلب بنجاح. رقم الطلب: "+currentRequest.code);
-    document.getElementById("activationArea").classList.add("hidden");
-    currentRequest.status="active";
-    document.getElementById("paidCheck").checked=false;
-    await review();
-  }else{
-    showMsg("reviewMsg","لم يتم التفعيل. ربما الطلب غير موجود أو ليس بانتظار الدفع.",true);
-  }
+ if(data===true){
+  showMsg("reviewMsg","تم تفعيل الكود بنجاح.");
+  document.getElementById("activationArea").classList.add("hidden");
+  await review();
+  await loadAllOrders();
+ }else{
+  showMsg("reviewMsg","لم يتم التفعيل. راجع حالة الطلب أو صلاحيات المسؤول.",true);
+ }
 }
 
 updateScreen();
