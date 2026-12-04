@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="SAFE CODE - كود QR للطوارئ لمركبتك. سهّل الوصول إلى بيانات التواصل المهمة عند الحاجة.">
+<title>SAFE CODE | امسح الكود.. ساعد في إنقاذ حياة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+ --gold:#d7b46b;
+ --gold2:#f3dda6;
+ --bg:#090a0c;
+ --card:#151719;
+ --muted:#aaa;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:#fff;
+ font-family:Cairo,Arial,sans-serif;
+ overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+.container{width:min(1120px,92%);margin:auto}
+nav{
+ position:sticky;top:0;z-index:10;
+ background:#090a0ceF;backdrop-filter:blur(14px);
+ border-bottom:1px solid #ffffff12;
+}
+.nav-inner{
+ display:flex;align-items:center;justify-content:space-between;
+ min-height:75px;gap:15px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.logo span{color:white}
+.nav-links{display:flex;gap:25px;color:#ddd;font-size:13px}
+.nav-links a:hover{color:var(--gold)}
+.btn{
+ display:inline-flex;justify-content:center;align-items:center;
+ padding:13px 25px;border-radius:10px;font-weight:800;
+ background:linear-gradient(120deg,var(--gold2),#b58a42);
+ color:#17130b;border:0;cursor:pointer;
+ transition:.25s;font-family:inherit;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 30px #d7b46b30}
+.btn-outline{
+ border:1px solid var(--gold);color:var(--gold);
+ background:transparent;
+}
+.hero{
+ min-height:660px;display:grid;place-items:center;text-align:center;
+ position:relative;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 50% 35%,#94713a30,transparent 55%),
+ linear-gradient(180deg,#111315,#090a0c);
+}
+.hero:before,.hero:after{
+ content:"";position:absolute;border:1px solid #d7b46b20;
+ border-radius:50%;width:470px;height:470px;
+ animation:pulse 5s infinite;
+}
+.hero:after{width:650px;height:650px;animation-delay:1.5s}
+@keyframes pulse{
+ 0%{transform:scale(.85);opacity:.2}
+ 50%{opacity:.7}
+ 100%{transform:scale(1.2);opacity:0}
+}
+.hero-content{position:relative;z-index:1;padding:80px 0}
+.eyebrow{
+ display:inline-block;border:1px solid #d7b46b66;
+ color:var(--gold2);padding:7px 17px;border-radius:30px;
+ font-size:12px;letter-spacing:1px;margin-bottom:25px;
+}
+.hero h1{
+ font-size:clamp(38px,7vw,76px);line-height:1.3;
+ margin:0 0 18px;font-weight:900;
+}
+.gold{color:var(--gold)}
+.hero p{
+ color:#c2c2c2;font-size:clamp(14px,2vw,18px);
+ line-height:2;max-width:680px;margin:0 auto 30px;
+}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-note{color:#888;font-size:11px;margin-top:22px}
+.section{padding:85px 0}
+.section-title{text-align:center;margin-bottom:45px}
+.section-title small{color:var(--gold);letter-spacing:2px;font-weight:800}
+.section-title h2{font-size:clamp(27px,4vw,40px);margin:9px 0}
+.section-title p{color:var(--muted);font-size:14px}
+.features{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+}
+.feature{
+ background:linear-gradient(145deg,#191c1e,#101214);
+ border:1px solid #ffffff12;border-radius:17px;
+ padding:28px 23px;transition:.3s;
+}
+.feature:hover{border-color:#d7b46b77;transform:translateY(-5px)}
+.feature-icon{
+ width:52px;height:52px;border-radius:14px;
+ display:grid;place-items:center;
+ background:#d7b46b17;color:var(--gold);
+ font-size:25px;margin-bottom:17px;
+}
+.feature h3{font-size:18px;margin:0 0 9px}
+.feature p{color:#aaa;font-size:13px;line-height:2;margin:0}
+.how{background:#101214}
+.steps{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:15px;
+}
+.step{
+ padding:24px 16px;text-align:center;
+ border:1px solid #ffffff14;border-radius:15px;
+ background:#17191b;
+}
+.number{
+ width:40px;height:40px;margin:0 auto 15px;
+ display:grid;place-items:center;border-radius:50%;
+ background:var(--gold);color:#17130b;font-weight:900;
+}
+.step h3{font-size:16px;margin:0 0 8px}
+.step p{font-size:12px;color:#aaa;line-height:1.9;margin:0}
+.price-card{
+ max-width:490px;margin:auto;text-align:center;
+ padding:38px 25px;border-radius:22px;
+ background:linear-gradient(145deg,#1d1b16,#111315);
+ border:1px solid #d7b46b80;
+ box-shadow:0 20px 70px #0008;
+}
+.price-label{color:var(--gold);font-weight:800}
+.price{font-size:60px;font-weight:900;color:var(--gold2);margin:8px 0}
+.price small{font-size:17px}
+.price-card p{color:#aaa;font-size:13px;line-height:2}
+.price-list{list-style:none;padding:0;margin:23px 0}
+.price-list li{padding:9px;border-bottom:1px solid #ffffff12;color:#ddd;font-size:13px}
+.notice{
+ border:1px solid #b58a4255;background:#b58a4210;
+ padding:15px;border-radius:12px;color:#d8c49d;
+ font-size:12px;line-height:2;margin-top:22px;
+}
+.faq{max-width:780px;margin:auto}
+details{
+ background:#151719;border:1px solid #ffffff12;
+ padding:17px 20px;border-radius:12px;margin-bottom:12px;
+}
+summary{cursor:pointer;font-weight:700;font-size:14px}
+details p{color:#aaa;font-size:13px;line-height:2;margin-bottom:0}
+.cta{
+ text-align:center;padding:65px 20px;
+ background:radial-gradient(ellipse at center,#8a64252b,transparent 70%),#101214;
+ border-top:1px solid #d7b46b25;
+}
+.cta h2{font-size:clamp(26px,4vw,40px);margin:0 0 12px}
+.cta p{color:#aaa;font-size:14px;margin-bottom:25px}
+footer{
+ padding:25px 0;text-align:center;color:#888;
+ font-size:11px;border-top:1px solid #ffffff12;
+}
+footer strong{color:var(--gold)}
+@media(max-width:760px){
+ .nav-links{display:none}
+ .hero{min-height:600px}
+ .features{grid-template-columns:1fr}
+ .steps{grid-template-columns:repeat(2,1fr)}
+ .section{padding:65px 0}
+}
+@media(max-width:390px){
+ .steps{grid-template-columns:1fr}
+ .hero-actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="container nav-inner">
+  <a class="logo" href="#">SAFE <span>CODE</span></a>
+  <div class="nav-links">
+   <a href="#about">عن الخدمة</a>
+   <a href="#how">طريقة العمل</a>
+   <a href="#price">السعر</a>
+   <a href="#faq">الأسئلة</a>
+  </div>
+  <a class="btn" href="index.html">اطلب كودك</a>
+ </div>
+</nav>
+
+<section class="hero">
+ <div class="container hero-content">
+  <div class="eyebrow">YOUR SAFETY. ONE SCAN AWAY.</div>
+  <h1>امسح الكود..<br><span class="gold">ساعد في إنقاذ حياة</span></h1>
+  <p>
+   في المواقف الطارئة، الوصول لمعلومات التواصل المهمة ممكن يفرق.
+   SAFE CODE يوفر لك كود QR مرتبط بصفحة طوارئ تعرض بيانات التواصل
+   التي تختار مشاركتها.
+  </p>
+  <div class="hero-actions">
+   <a class="btn" href="index.html">اطلب كودك الآن</a>
+   <a class="btn btn-outline" href="#how">اعرف طريقة العمل</a>
+  </div>
+  <div class="hero-note">خدمة مخصصة للمركبات والسيارات والموتوسيكلات</div>
+ </div>
+</section>
+
+<section class="section" id="about">
+ <div class="container">
+  <div class="section-title">
+   <small>WHY SAFE CODE</small>
+   <h2>ليه تختار <span class="gold">SAFE CODE؟</span></h2>
+   <p>طريقة بسيطة لإتاحة بيانات التواصل المهمة وقت الحاجة.</p>
+  </div>
+  <div class="features">
+   <article class="feature">
+    <div class="feature-icon">▦</div>
+    <h3>كود QR خاص بك</h3>
+    <p>تحصل على كود مرتبط بصفحة الطوارئ الخاصة بطلبك، ويمكن طباعته ووضعه على المركبة.</p>
+   </article>
+   <article class="feature">
+    <div class="feature-icon">☎</div>
+    <h3>سهولة التواصل</h3>
+    <p>يمكن لمن يمسح الكود الوصول إلى جهة اتصال الطوارئ التي اخترت إضافتها.</p>
+   </article>
+   <article class="feature">
+    <div class="feature-icon">♢</div>
+    <h3>بيانات تختارها</h3>
+    <p>أدخل البيانات المطلوبة، واختر المعلومات التي توافق على مشاركتها في صفحة الطوارئ.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section how" id="how">
+ <div class="container">
+  <div class="section-title">
+   <small>HOW IT WORKS</small>
+   <h2>إزاي تحصل على كودك؟</h2>
+   <p>أربع خطوات بسيطة.</p>
+  </div>
+  <div class="steps">
+   <article class="step">
+    <div class="number">1</div>
+    <h3>أنشئ حسابك</h3>
+    <p>سجّل حسابك على SAFE CODE.</p>
+   </article>
+   <article class="step">
+    <div class="number">2</div>
+    <h3>اطلب الكود</h3>
+    <p>أدخل بيانات المركبة وجهة اتصال الطوارئ.</p>
+   </article>
+   <article class="step">
+    <div class="number">3</div>
+    <h3>أكمل الدفع</h3>
+    <p>حوّل قيمة الطلب وسجّل رقم العملية للمراجعة.</p>
+   </article>
+   <article class="step">
+    <div class="number">4</div>
+    <h3>استلم كودك</h3>
+    <p>بعد مراجعة الدفع وتفعيل الطلب، يظهر QR في حسابك.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="price">
+ <div class="container">
+  <div class="section-title">
+   <small>SIMPLE PRICING</small>
+   <h2>سعر واضح.. بدون اشتراك</h2>
+  </div>
+  <div class="price-card">
+   <div class="price-label">سعر الكود الواحد</div>
+   <div class="price">75 <small>جنيه</small></div>
+   <p>دفع مرة واحدة للكود، دون رسوم اشتراك دورية.</p>
+   <ul class="price-list">
+    <li>كود QR مخصص لطلبك</li>
+    <li>صفحة طوارئ مرتبطة بالكود</li>
+    <li>إمكانية الوصول لجهة اتصال الطوارئ</li>
+    <li>ظهور الكود بعد مراجعة الدفع والتفعيل</li>
+   </ul>
+   <a class="btn" href="index.html" style="width:100%">ابدأ طلبك الآن</a>
+   <div class="notice">
+    الدفع الحالي عبر اتصالات كاش. لا يتم تفعيل الطلب إلا بعد التحقق الفعلي من وصول المبلغ.
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="faq">
+ <div class="container">
+  <div class="section-title">
+   <small>FAQ</small>
+   <h2>أسئلة شائعة</h2>
+  </div>
+  <div class="faq">
+   <details>
+    <summary>هل أحتاج إلى تطبيق لمسح الكود؟</summary>
+    <p>لا، يمكن استخدام كاميرا الهاتف أو تطبيق قارئ QR لفتح صفحة الطوارئ.</p>
+   </details>
+   <details>
+    <summary>متى يظهر الكود في حسابي؟</summary>
+    <p>بعد مراجعة وصول المبلغ وتفعيل الطلب من إدارة SAFE CODE.</p>
+   </details>
+   <details>
+    <summary>هل يمكنني تغيير بياناتي؟</summary>
+    <p>استخدم بيانات الحساب والخيارات المتاحة داخله. راجع البيانات قبل تقديم الطلب.</p>
+   </details>
+   <details>
+    <summary>هل SAFE CODE بديل للإسعاف أو الشرطة؟</summary>
+    <p>لا. الخدمة تساعد في إتاحة بيانات التواصل المختارة، ولا تتصل تلقائيًا بالإسعاف أو الشرطة ولا تغني عن خدمات الطوارئ الرسمية.</p>
+   </details>
+   <details>
+    <summary>هل كل بيانات حسابي تظهر عند مسح الكود؟</summary>
+    <p>صفحة الطوارئ مخصصة لعرض بيانات محددة تختار مشاركتها، وليست صفحة لعرض كل بيانات حسابك. لا تضف معلومات حساسة لا تحتاج إلى مشاركتها.</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section class="cta">
+ <div class="container">
+  <h2>خلي بيانات التواصل المهمة <span class="gold">في متناول اليد</span></h2>
+  <p>ابدأ طلب SAFE CODE لمركبتك اليوم.</p>
+  <a class="btn" href="index.html">اطلب كودك الآن - 75 جنيه</a>
+ </div>
+</section>
+
+<footer>
+ <div class="container">
+  <strong>SAFE CODE</strong>
+  <p>YOUR SAFETY. ONE SCAN AWAY.</p>
+  <p>© 2026 SAFE CODE. جميع الحقوق محفوظة.</p>
+ </div>
+</footer>
+
+</body>
+</html>
