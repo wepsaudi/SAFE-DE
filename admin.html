@@ -8,21 +8,48 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{width:100%;max-width:440px;background:#151515;border:1px solid #b99545;border-radius:18px;padding:25px;box-shadow:0 10px 40px #000}
-h1{color:#d8b45b;text-align:center;margin-top:0}
-p{color:#aaa;text-align:center}
-input{width:100%;padding:15px;margin:9px 0;background:#090909;border:1px solid #555;border-radius:9px;color:white;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#c9a34d;color:#111;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
+body{
+ margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;
+ min-height:100vh;display:grid;place-items:center;padding:18px
+}
+.card{
+ width:100%;max-width:460px;background:#151515;
+ border:1px solid #b99545;border-radius:18px;padding:25px;
+ box-shadow:0 10px 40px #000
+}
+h1{text-align:center;color:#d8b45b;margin:0}
+.subtitle{text-align:center;color:#aaa}
+h3{color:#d8b45b}
+input{
+ width:100%;padding:15px;margin:9px 0;background:#090909;
+ border:1px solid #555;border-radius:9px;color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;margin-top:12px;border:0;
+ border-radius:9px;background:#c9a34d;color:#111;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 #panel{display:none}
-#message{padding:12px;border-radius:8px;margin-top:15px;text-align:center;white-space:pre-wrap}
+.check{
+ display:flex;gap:10px;align-items:flex-start;
+ color:#eee;background:#242016;border:1px solid #66542e;
+ padding:13px;border-radius:9px;margin-top:12px;line-height:1.6
+}
+.check input{width:20px;height:20px;margin:2px 0;flex-shrink:0}
+.note{font-size:13px;color:#aaa;line-height:1.7}
+#message{
+ display:none;padding:12px;border-radius:8px;
+ margin-top:15px;text-align:center;white-space:pre-wrap;line-height:1.6
+}
+#userInfo{color:#aaa;font-size:13px;text-align:center}
+.logout{background:#444;color:white}
 </style>
 </head>
 <body>
 <div class="card">
 <h1>SAFE CODE</h1>
-<p>لوحة الإدارة الآمنة</p>
+<p class="subtitle">لوحة الإدارة الآمنة</p>
 
 <div id="login">
 <h3>تسجيل دخول المسؤول</h3>
@@ -32,101 +59,168 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="panel">
-<h3>تفعيل كود بعد استلام الدفع</h3>
-<input id="code" placeholder="مثال: SC-XXXXXXXX">
-<button id="activateBtn" onclick="activate()">تأكيد الاستلام وتفعيل الكود</button>
-<button onclick="logout()" style="background:#444;color:white">تسجيل الخروج</button>
+<p id="userInfo"></p>
+<h3>تفعيل طلب جديد</h3>
+
+<input id="code" placeholder="رقم الطلب مثال SC-XXXXXXXX">
+
+<label class="check">
+<input id="paymentConfirmed" type="checkbox">
+<span>أؤكد أنني استلمت مبلغ 75 جنيهًا نقدًا بالفعل من صاحب هذا الطلب.</span>
+</label>
+
+<p class="note">
+لا تضع علامة التأكيد إلا بعد استلام المبلغ فعليًا.
+التفعيل نهائي ويغيّر حالة الطلب إلى active.
+</p>
+
+<button id="activateBtn" onclick="activate()">تأكيد الدفع وتفعيل الكود</button>
+<button class="logout" onclick="logout()">تسجيل الخروج</button>
 </div>
 
 <div id="message"></div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://cxryofxcrpxpnzssxnrn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Q8FlpOcll7dzqMPwGCJEkg_6QQ4Ec4e";
+const SUPABASE_URL =
+"https://cxryofxcrpxpnzssxnrn.supabase.co";
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_Q8FlpOcll7dzqMPwGCJEkg_6QQ4Ec4e";
 
-const msg = document.getElementById("message");
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-function showMessage(text, success=false){
-  msg.textContent = text;
-  msg.style.background = success ? "#17351f" : "#3b2020";
-  msg.style.color = success ? "#8ff0a4" : "#ffaaaa";
+const $ = id => document.getElementById(id);
+
+function showMessage(text,success=false){
+  const box=$("message");
+  box.style.display="block";
+  box.textContent=text;
+  box.style.background=success?"#17351f":"#3b2020";
+  box.style.color=success?"#8ff0a4":"#ffaaaa";
 }
 
 function showPanel(session){
-  document.getElementById("login").style.display = session ? "none" : "block";
-  document.getElementById("panel").style.display = session ? "block" : "none";
+  $("login").style.display=session?"none":"block";
+  $("panel").style.display=session?"block":"none";
+  $("userInfo").textContent=session
+    ?"الحساب: "+(session.user.email||"مسؤول SAFE CODE")
+    :"";
 }
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const email=$("email").value.trim();
+  const password=$("password").value;
 
-  if(!email || !password){
-    showMessage("اكتب البريد الإلكتروني وكلمة المرور");
+  if(!email||!password){
+    showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
     return;
   }
 
-  const {error} = await sb.auth.signInWithPassword({email,password});
+  $("loginBtn").disabled=true;
+
+  const {data,error}=await sb.auth.signInWithPassword({
+    email,password
+  });
+
+  $("loginBtn").disabled=false;
 
   if(error){
-    showMessage(error.message);
+    showMessage("تعذر تسجيل الدخول: "+error.message);
     return;
   }
 
-  showPanel(true);
-  showMessage("تم تسجيل الدخول. صلاحية التفعيل يتحقق منها السيرفر.",true);
+  showPanel(data.session);
+  showMessage("تم تسجيل الدخول. صلاحية الإدارة تتحقق منها قاعدة البيانات.",true);
 }
 
 async function activate(){
-  const code = document.getElementById("code").value.trim().toUpperCase();
+  const code=$("code").value.trim().toUpperCase();
 
   if(!code){
-    showMessage("اكتب كود الطلب أولاً");
+    showMessage("اكتب رقم الطلب أولًا.");
     return;
   }
 
-  if(!confirm("هل تأكدت فعلاً من استلام مبلغ الطلب؟")){
+  if(!/^SC-[A-Z0-9]+$/.test(code)){
+    showMessage("صيغة رقم الطلب غير صحيحة.");
     return;
   }
 
-  const btn = document.getElementById("activateBtn");
-  btn.disabled = true;
-
-  const {data,error} = await sb.rpc("admin_activate_code",{
-    p_code: code
-  });
-
-  btn.disabled = false;
-
-  if(error){
-    showMessage("تعذر التفعيل: " + error.message);
+  if(!$("paymentConfirmed").checked){
+    showMessage("لازم تؤكد استلام مبلغ 75 جنيهًا أولًا.");
     return;
   }
 
-  if(data === true){
-    showMessage("تم تفعيل الكود بنجاح. حدّث حساب العميل للتحقق.",true);
-  }else{
-    showMessage("لم يتم التفعيل. تأكد أن الكود صحيح وأن حالته pending.");
+  const confirmed=confirm(
+    "هل استلمت مبلغ 75 جنيهًا نقدًا بالفعل؟\n\nسيتم تفعيل الطلب: "+code
+  );
+
+  if(!confirmed)return;
+
+  const btn=$("activateBtn");
+  btn.disabled=true;
+  btn.textContent="جارٍ التحقق والتفعيل...";
+
+  try{
+    const {data,error}=await sb.rpc("admin_activate_code",{
+      p_code:code
+    });
+
+    if(error){
+      showMessage("تعذر التفعيل: "+error.message);
+      return;
+    }
+
+    if(data===true){
+      showMessage(
+        "تم تفعيل الطلب بنجاح.\nرقم الطلب: "+code+
+        "\nافتح حساب العميل للتحقق من ظهور QR.",
+        true
+      );
+      $("code").value="";
+      $("paymentConfirmed").checked=false;
+    }else{
+      showMessage(
+        "لم يتم التفعيل. قد يكون الطلب غير موجود أو ليس في حالة انتظار الدفع."
+      );
+    }
+  }catch(error){
+    showMessage("حدث خطأ غير متوقع: "+error.message);
+  }finally{
+    btn.disabled=false;
+    btn.textContent="تأكيد الدفع وتفعيل الكود";
   }
 }
 
 async function logout(){
-  await sb.auth.signOut();
-  showPanel(false);
-  showMessage("تم تسجيل الخروج",true);
+  const {error}=await sb.auth.signOut();
+
+  if(error){
+    showMessage("تعذر تسجيل الخروج: "+error.message);
+    return;
+  }
+
+  showPanel(null);
+  $("password").value="";
+  $("paymentConfirmed").checked=false;
+  showMessage("تم تسجيل الخروج.",true);
 }
 
 sb.auth.onAuthStateChange((_event,session)=>{
-  showPanel(!!session);
+  showPanel(session);
 });
 
-sb.auth.getSession().then(({data})=>{
-  showPanel(!!data.session);
+sb.auth.getSession().then(({data,error})=>{
+  if(error){
+    showMessage("تعذر قراءة جلسة الدخول.");
+    return;
+  }
+  showPanel(data.session);
 });
 </script>
 </body>
 </html>
-
